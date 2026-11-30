@@ -2,6 +2,49 @@ import { Recipe } from "@shared/schema";
 
 export const recipes: Recipe[] = [
   {
+    id: "native-golden-hour",
+    name: "Golden Hour",
+    expert: "Native · Colombia, Alex Bermudez",
+    description: "Castillo, Double Anaerobic Thermal Shock, light roast. Lychee, yellow fruits, peach, apple. Very soluble, so it runs coarser and cooler than a typical light roast.",
+    coffeeAmount: 15,
+    waterAmount: 250,
+    ratio: "1:16.7",
+    grindSize: "80 clicks on Kingrinder K6",
+    waterTemp: 91,
+    totalTime: 180,
+    method: "V60",
+    steps: [
+      {
+        stepNumber: 1,
+        duration: 45,
+        waterAmount: 50,
+        instruction: "Bloom with 50g, swirl, and wait",
+        technique: "Swirl to wet every ground, then let it bloom until 0:45"
+      },
+      {
+        stepNumber: 2,
+        duration: 45,
+        waterAmount: 100,
+        instruction: "Pour to 150g in slow circles",
+        technique: "Slow, steady circles"
+      },
+      {
+        stepNumber: 3,
+        duration: 30,
+        waterAmount: 100,
+        instruction: "Pour to 250g, then gently swirl to flatten the bed",
+        technique: "Gentle swirl only"
+      },
+      {
+        stepNumber: 4,
+        duration: 60,
+        waterAmount: 0,
+        instruction: "Let it draw down",
+        technique: "Target finish 2:45-3:15. Sour or under 2:30: grind finer (74-76). Bitter or over 3:30: grind coarser (84-86)."
+      }
+    ]
+  },
+  {
     id: "hoffmann-v60",
     name: "Ultimate V60 Technique",
     expert: "James Hoffmann",
