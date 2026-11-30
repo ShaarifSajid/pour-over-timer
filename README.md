@@ -1,53 +1,49 @@
-# pour-over-timer
-A V60 pour-over coffee timer
-=======
-# Pour Over Coffee Timer ☕
+# Pour Over Timer
 
-A mobile-optimized pour over coffee timer app featuring 8 expert brewing recipes from James Hoffmann, Tetsu Kasuya, Matt Winton, Scott Rao, and more.
+A mobile-first brewing timer for V60 and espresso. Live at
+[shaarifsajid.github.io/pour-over-timer](https://shaarifsajid.github.io/pour-over-timer/).
+
+## How it works
+
+Coffees and recipes are separate. Pick a coffee (or none), then a recipe:
+
+- **Coffees** hold the bag's details (roaster, origin, process, tasting notes) and its
+  starting dial-in per brew type: grinder, clicks, and water temperature.
+- **Recipes** hold the method: pour schedules for pour over, dose/yield/time for espresso.
+  A coffee can also ship its own recipe, like Golden Hour's V60 schedule.
+- Choosing a recipe with a coffee applies that coffee's grind and temperature.
 
 ## Features
 
-- 📱 **Mobile-First Design** - Optimized for phone use
-- ⏱️ **Step-by-Step Timer** - Individual countdown for each brew step
-- 👨‍🍳 **Expert Recipes** - 8 professional pour over methods
-- 🔊 **Audio Alerts** - Sound notifications at step transitions
-- 📊 **Visual Progress** - Circular timer and progress bars
-- ⚖️ **Scalable Servings** - Adjust recipe for 1x, 2x, or 3x portions
-- 🌙 **Dark Mode** - Toggle between light and dark themes
+- **Pour over timer** that counts up, tells you what the scale should read at each pour,
+  shows when the next pour starts, and keeps running through drawdown until you tap Done.
+- **Espresso shot timer** to a tenth of a second, with a ring that turns green inside the
+  target window and amber past it.
+- **Brew log and dial-in help.** After each brew, log the grind, time, and taste. The app
+  suggests the next grind setting, and remembers the grind from your last balanced brew
+  inside the target window.
+- **Add your own coffees** from the app. Everything is stored on the device; nothing is
+  sent anywhere.
+- Keeps the screen awake while brewing, uses the wall clock so the timer stays accurate
+  when the phone throttles the page, and plays a sound (plus vibration on Android) at each step.
+- Built-in recipes from James Hoffmann, Tetsu Kasuya, Matt Winton, Scott Rao, Onyx,
+  Prufrock, Blue Bottle, and George Howell, plus three espresso ratios.
 
-## Tech Stack
+## Adding a built-in coffee
 
-- **Frontend**: React 18 + TypeScript
-- **Styling**: Tailwind CSS + shadcn/ui
-- **Build Tool**: Vite
-- **Routing**: Wouter (client-side)
+Coffees added in the app live on that phone only. To ship one with the app, add it to
+`client/src/lib/coffees.ts`, and any coffee-specific recipe to `client/src/lib/recipes.ts`
+with `coffeeId` set to the coffee's `id`.
 
-## Quick Start
+## Development
 
-### Install Dependencies
 ```bash
 npm install
+npm run dev      # local dev server
+npm run check    # type-check
+npm run build    # production build into dist/
 ```
 
-### Run Development Server
-```bash
-npm run dev
-```
+Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`.
 
-Open [http://localhost:5000](http://localhost:5000) in your browser.
-
-### Build for Production
-```bash
-npm run build
-```
-
-## Recipes Included
-
-1. **James Hoffmann** - Ultimate V60 Technique
-2. **Tetsu Kasuya** - 4:6 Method
-3. **Matt Winton** - Single Pour V60
-4. **Scott Rao** - Rao Spin Method
-5. **Blue Bottle Coffee** - Chemex Classic
-6. **George Howell Coffee** - Kalita Wave Standard
-7. **Onyx Coffee Lab** - Competition Method
-8. **Gwilym Davies** - Prufrock Coffee Method
+Built with React, TypeScript, Tailwind CSS, shadcn/ui, and Vite.

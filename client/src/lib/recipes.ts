@@ -1,484 +1,239 @@
-import { Recipe } from "@shared/schema";
+import type { EspressoRecipe, PourOverRecipe, Recipe } from "./types";
 
-export const recipes: Recipe[] = [
+const pourOver: PourOverRecipe[] = [
   {
-    id: "native-golden-hour",
-    name: "Golden Hour",
-    expert: "Native · Colombia, Alex Bermudez",
-    description: "Castillo, Double Anaerobic Thermal Shock, light roast. Lychee, yellow fruits, peach, apple. Very soluble, so it runs coarser and cooler than a typical light roast.",
-    coffeeAmount: 15,
-    waterAmount: 250,
-    ratio: "1:16.7",
-    grindSize: "80 clicks on Kingrinder K6",
-    waterTemp: 91,
-    totalTime: 180,
+    id: "golden-hour-v60",
+    coffeeId: "native-golden-hour",
+    kind: "pourover",
+    name: "Golden Hour V60",
+    author: "Dialed for Golden Hour",
+    description: "Bloom, then two slow pours. Coarser and cooler than a typical light roast because this coffee is very soluble.",
     method: "V60",
+    dose: 15,
+    water: 250,
+    temp: 91,
+    grindHint: "80 clicks on Kingrinder K6",
+    targetTime: { min: 165, max: 195 },
     steps: [
-      {
-        stepNumber: 1,
-        duration: 45,
-        waterAmount: 50,
-        instruction: "Bloom with 50g, swirl, and wait",
-        technique: "Swirl to wet every ground, then let it bloom until 0:45"
-      },
-      {
-        stepNumber: 2,
-        duration: 45,
-        waterAmount: 100,
-        instruction: "Pour to 150g in slow circles",
-        technique: "Slow, steady circles"
-      },
-      {
-        stepNumber: 3,
-        duration: 30,
-        waterAmount: 100,
-        instruction: "Pour to 250g, then gently swirl to flatten the bed",
-        technique: "Gentle swirl only"
-      },
-      {
-        stepNumber: 4,
-        duration: 60,
-        waterAmount: 0,
-        instruction: "Let it draw down",
-        technique: "Target finish 2:45-3:15. Sour or under 2:30: grind finer (74-76). Bitter or over 3:30: grind coarser (84-86)."
-      }
-    ]
+      { duration: 45, water: 50, instruction: "Bloom with 50g, swirl, and wait", technique: "Swirl to wet every ground, then let it bloom until 0:45" },
+      { duration: 45, water: 100, instruction: "Pour to 150g in slow circles", technique: "Slow, steady circles" },
+      { duration: 30, water: 100, instruction: "Pour to 250g, then gently swirl to flatten the bed", technique: "Gentle swirl only" },
+      { duration: 60, water: 0, instruction: "Let it draw down", technique: "Finish between 2:45 and 3:15" },
+    ],
   },
   {
     id: "hoffmann-v60",
+    kind: "pourover",
     name: "Ultimate V60 Technique",
-    expert: "James Hoffmann",
-    description: "James Hoffmann's refined V60 method focusing on even extraction and clarity",
-    coffeeAmount: 15,
-    waterAmount: 250,
-    ratio: "1:16.6",
-    grindSize: "Medium-fine (similar to table salt)",
-    waterTemp: 95,
-    totalTime: 210,
+    author: "James Hoffmann",
+    description: "Refined V60 method focusing on even extraction and clarity",
     method: "V60",
+    dose: 15,
+    water: 250,
+    temp: 95,
+    grindHint: "Medium-fine (similar to table salt)",
     steps: [
-      {
-        stepNumber: 1,
-        duration: 10,
-        waterAmount: 50,
-        instruction: "Start your timer and pour 50g of water in a spiral motion",
-        technique: "Bloom - wet all grounds evenly"
-      },
-      {
-        stepNumber: 2,
-        duration: 35,
-        waterAmount: 0,
-        instruction: "Wait and let the coffee bloom",
-        technique: "Allow CO2 to release"
-      },
-      {
-        stepNumber: 3,
-        duration: 30,
-        waterAmount: 100,
-        instruction: "Pour to 150g total in a slow spiral",
-        technique: "Gentle circular pour"
-      },
-      {
-        stepNumber: 4,
-        duration: 30,
-        waterAmount: 100,
-        instruction: "Pour to 250g total in a slow spiral",
-        technique: "Maintain consistent pour rate"
-      },
-      {
-        stepNumber: 5,
-        duration: 105,
-        waterAmount: 0,
-        instruction: "Let it draw down completely",
-        technique: "Target total time around 3:30"
-      }
-    ]
+      { duration: 10, water: 50, instruction: "Pour 50g in a spiral to bloom", technique: "Wet all grounds evenly" },
+      { duration: 35, water: 0, instruction: "Wait and let the coffee bloom", technique: "Allow CO2 to release" },
+      { duration: 30, water: 100, instruction: "Pour to 150g in a slow spiral", technique: "Gentle circular pour" },
+      { duration: 30, water: 100, instruction: "Pour to 250g in a slow spiral", technique: "Maintain consistent pour rate" },
+      { duration: 105, water: 0, instruction: "Let it draw down completely", technique: "Target total time around 3:30" },
+    ],
   },
   {
     id: "kasuya-4-6",
+    kind: "pourover",
     name: "4:6 Method",
-    expert: "Tetsu Kasuya",
-    description: "Award-winning method that allows you to control sweetness and strength independently",
-    coffeeAmount: 20,
-    waterAmount: 300,
-    ratio: "1:15",
-    grindSize: "Medium-coarse",
-    waterTemp: 92,
-    totalTime: 210,
+    author: "Tetsu Kasuya",
+    description: "Control sweetness with the first 40% of water and strength with the last 60%",
     method: "V60",
+    dose: 20,
+    water: 300,
+    temp: 92,
+    grindHint: "Medium-coarse",
     steps: [
-      {
-        stepNumber: 1,
-        duration: 45,
-        waterAmount: 60,
-        instruction: "First pour: 60g of water",
-        technique: "Controls sweetness - pour gently"
-      },
-      {
-        stepNumber: 2,
-        duration: 45,
-        waterAmount: 60,
-        instruction: "Second pour: 60g (120g total)",
-        technique: "Controls sweetness"
-      },
-      {
-        stepNumber: 3,
-        duration: 45,
-        waterAmount: 60,
-        instruction: "Third pour: 60g (180g total)",
-        technique: "Controls strength"
-      },
-      {
-        stepNumber: 4,
-        duration: 45,
-        waterAmount: 60,
-        instruction: "Fourth pour: 60g (240g total)",
-        technique: "Controls strength"
-      },
-      {
-        stepNumber: 5,
-        duration: 30,
-        waterAmount: 60,
-        instruction: "Fifth pour: 60g (300g total)",
-        technique: "Final pour - maintain consistency"
-      }
-    ]
+      { duration: 45, water: 60, instruction: "First pour: 60g", technique: "Controls sweetness" },
+      { duration: 45, water: 60, instruction: "Second pour: to 120g", technique: "Controls sweetness" },
+      { duration: 45, water: 60, instruction: "Third pour: to 180g", technique: "Controls strength" },
+      { duration: 45, water: 60, instruction: "Fourth pour: to 240g", technique: "Controls strength" },
+      { duration: 30, water: 60, instruction: "Fifth pour: to 300g", technique: "Final pour, then let it drain" },
+    ],
   },
   {
     id: "winton-single-pour",
+    kind: "pourover",
     name: "Single Pour V60",
-    expert: "Matt Winton",
-    description: "Simple single-pour technique focused on consistency and ease of execution",
-    coffeeAmount: 15,
-    waterAmount: 250,
-    ratio: "1:16.6",
-    grindSize: "Medium",
-    waterTemp: 96,
-    totalTime: 180,
+    author: "Matt Winton",
+    description: "Simple single-pour technique focused on consistency",
     method: "V60",
+    dose: 15,
+    water: 250,
+    temp: 96,
+    grindHint: "Medium",
     steps: [
-      {
-        stepNumber: 1,
-        duration: 10,
-        waterAmount: 45,
-        instruction: "Bloom with 45g of water, gentle pour",
-        technique: "Wet all grounds evenly"
-      },
-      {
-        stepNumber: 2,
-        duration: 30,
-        waterAmount: 0,
-        instruction: "Wait for bloom",
-        technique: "Let CO2 escape"
-      },
-      {
-        stepNumber: 3,
-        duration: 60,
-        waterAmount: 205,
-        instruction: "Pour remaining 205g in one continuous pour to 250g total",
-        technique: "Steady spiral from center outward"
-      },
-      {
-        stepNumber: 4,
-        duration: 80,
-        waterAmount: 0,
-        instruction: "Let it draw down",
-        technique: "Target total time 3:00"
-      }
-    ]
+      { duration: 10, water: 45, instruction: "Bloom with 45g, gentle pour", technique: "Wet all grounds evenly" },
+      { duration: 30, water: 0, instruction: "Wait for the bloom", technique: "Let CO2 escape" },
+      { duration: 60, water: 205, instruction: "Pour to 250g in one continuous pour", technique: "Steady spiral from center outward" },
+      { duration: 80, water: 0, instruction: "Let it draw down", technique: "Target total time 3:00" },
+    ],
   },
   {
     id: "rao-spin",
+    kind: "pourover",
     name: "Rao Spin Method",
-    expert: "Scott Rao",
-    description: "Technique using aggressive swirling to create a flat coffee bed for even extraction",
-    coffeeAmount: 22,
-    waterAmount: 360,
-    ratio: "1:16.4",
-    grindSize: "Medium-fine",
-    waterTemp: 96,
-    totalTime: 180,
+    author: "Scott Rao",
+    description: "Swirling after each pour creates a flat bed for even extraction",
     method: "V60",
+    dose: 22,
+    water: 360,
+    temp: 96,
+    grindHint: "Medium-fine",
     steps: [
-      {
-        stepNumber: 1,
-        duration: 15,
-        waterAmount: 60,
-        instruction: "Pour 60g for bloom, then swirl gently",
-        technique: "Ensure all grounds are wet"
-      },
-      {
-        stepNumber: 2,
-        duration: 30,
-        waterAmount: 0,
-        instruction: "Wait for bloom phase",
-        technique: "Let coffee degas"
-      },
-      {
-        stepNumber: 3,
-        duration: 30,
-        waterAmount: 150,
-        instruction: "Pour to 210g total, aggressive swirl after",
-        technique: "Spin the V60 to flatten bed"
-      },
-      {
-        stepNumber: 4,
-        duration: 30,
-        waterAmount: 150,
-        instruction: "Pour to 360g total, aggressive swirl after",
-        technique: "Final spin for flat bed"
-      },
-      {
-        stepNumber: 5,
-        duration: 75,
-        waterAmount: 0,
-        instruction: "Let it draw down",
-        technique: "Aim for flat, even bed"
-      }
-    ]
-  },
-  {
-    id: "chemex-classic",
-    name: "Chemex Classic",
-    expert: "Blue Bottle Coffee",
-    description: "Clean, bright method optimized for Chemex's thick filters",
-    coffeeAmount: 42,
-    waterAmount: 700,
-    ratio: "1:16.6",
-    grindSize: "Medium-coarse",
-    waterTemp: 93,
-    totalTime: 270,
-    method: "Chemex",
-    steps: [
-      {
-        stepNumber: 1,
-        duration: 15,
-        waterAmount: 100,
-        instruction: "Bloom with 100g of water",
-        technique: "Saturate all grounds"
-      },
-      {
-        stepNumber: 2,
-        duration: 30,
-        waterAmount: 0,
-        instruction: "Wait for bloom",
-        technique: "Allow degassing"
-      },
-      {
-        stepNumber: 3,
-        duration: 45,
-        waterAmount: 200,
-        instruction: "Pour to 300g total in slow circles",
-        technique: "Steady, even pour"
-      },
-      {
-        stepNumber: 4,
-        duration: 45,
-        waterAmount: 200,
-        instruction: "Pour to 500g total",
-        technique: "Maintain pour rate"
-      },
-      {
-        stepNumber: 5,
-        duration: 45,
-        waterAmount: 200,
-        instruction: "Pour to 700g total",
-        technique: "Final pour - stay consistent"
-      },
-      {
-        stepNumber: 6,
-        duration: 90,
-        waterAmount: 0,
-        instruction: "Let it fully drain",
-        technique: "Target 4:30 total time"
-      }
-    ]
-  },
-  {
-    id: "kalita-wave",
-    name: "Kalita Wave Standard",
-    expert: "George Howell Coffee",
-    description: "Forgiving flat-bottom method with excellent consistency",
-    coffeeAmount: 20,
-    waterAmount: 320,
-    ratio: "1:16",
-    grindSize: "Medium",
-    waterTemp: 93,
-    totalTime: 210,
-    method: "Kalita Wave",
-    steps: [
-      {
-        stepNumber: 1,
-        duration: 15,
-        waterAmount: 60,
-        instruction: "Bloom with 60g, pour in center",
-        technique: "Gentle pour to wet grounds"
-      },
-      {
-        stepNumber: 2,
-        duration: 30,
-        waterAmount: 0,
-        instruction: "Bloom rest",
-        technique: "Wait for degassing"
-      },
-      {
-        stepNumber: 3,
-        duration: 30,
-        waterAmount: 100,
-        instruction: "Pour to 160g total in pulses",
-        technique: "Small circles in center"
-      },
-      {
-        stepNumber: 4,
-        duration: 30,
-        waterAmount: 80,
-        instruction: "Pour to 240g total",
-        technique: "Keep water level consistent"
-      },
-      {
-        stepNumber: 5,
-        duration: 30,
-        waterAmount: 80,
-        instruction: "Pour to 320g total",
-        technique: "Final additions"
-      },
-      {
-        stepNumber: 6,
-        duration: 75,
-        waterAmount: 0,
-        instruction: "Draw down",
-        technique: "Flat bed at finish"
-      }
-    ]
+      { duration: 15, water: 60, instruction: "Pour 60g to bloom, then swirl gently", technique: "Ensure all grounds are wet" },
+      { duration: 30, water: 0, instruction: "Wait for the bloom", technique: "Let the coffee degas" },
+      { duration: 30, water: 150, instruction: "Pour to 210g, then swirl", technique: "Spin the V60 to flatten the bed" },
+      { duration: 30, water: 150, instruction: "Pour to 360g, then swirl", technique: "Final spin for a flat bed" },
+      { duration: 75, water: 0, instruction: "Let it draw down", technique: "Aim for a flat, even bed" },
+    ],
   },
   {
     id: "onyx-method",
+    kind: "pourover",
     name: "Onyx Coffee Method",
-    expert: "Onyx Coffee Lab",
-    description: "Competition-style method with precise pulse pours for maximum clarity",
-    coffeeAmount: 15,
-    waterAmount: 250,
-    ratio: "1:16.6",
-    grindSize: "Medium-fine",
-    waterTemp: 96,
-    totalTime: 195,
+    author: "Onyx Coffee Lab",
+    description: "Pulse pours for maximum clarity",
     method: "V60",
+    dose: 15,
+    water: 250,
+    temp: 96,
+    grindHint: "Medium-fine",
     steps: [
-      {
-        stepNumber: 1,
-        duration: 10,
-        waterAmount: 50,
-        instruction: "Bloom with 50g",
-        technique: "Center pour, spiral out"
-      },
-      {
-        stepNumber: 2,
-        duration: 35,
-        waterAmount: 0,
-        instruction: "Bloom rest",
-        technique: "Wait and observe"
-      },
-      {
-        stepNumber: 3,
-        duration: 15,
-        waterAmount: 50,
-        instruction: "Pour to 100g total",
-        technique: "Pulse pour - center first"
-      },
-      {
-        stepNumber: 4,
-        duration: 15,
-        waterAmount: 50,
-        instruction: "Pour to 150g total",
-        technique: "Pulse pour - steady rate"
-      },
-      {
-        stepNumber: 5,
-        duration: 15,
-        waterAmount: 50,
-        instruction: "Pour to 200g total",
-        technique: "Pulse pour - maintain level"
-      },
-      {
-        stepNumber: 6,
-        duration: 15,
-        waterAmount: 50,
-        instruction: "Pour to 250g total",
-        technique: "Final pulse"
-      },
-      {
-        stepNumber: 7,
-        duration: 90,
-        waterAmount: 0,
-        instruction: "Draw down",
-        technique: "Target 3:15 total"
-      }
-    ]
+      { duration: 10, water: 50, instruction: "Bloom with 50g", technique: "Center pour, spiral out" },
+      { duration: 35, water: 0, instruction: "Bloom rest", technique: "Wait and observe" },
+      { duration: 15, water: 50, instruction: "Pour to 100g", technique: "Pulse pour, center first" },
+      { duration: 15, water: 50, instruction: "Pour to 150g", technique: "Pulse pour, steady rate" },
+      { duration: 15, water: 50, instruction: "Pour to 200g", technique: "Pulse pour, maintain level" },
+      { duration: 15, water: 50, instruction: "Pour to 250g", technique: "Final pulse" },
+      { duration: 90, water: 0, instruction: "Draw down", technique: "Target 3:15 total" },
+    ],
   },
   {
     id: "prufrock-method",
+    kind: "pourover",
     name: "Prufrock Coffee Method",
-    expert: "Gwilym Davies",
-    description: "World Barista Champion's precise method emphasizing temperature and timing",
-    coffeeAmount: 16,
-    waterAmount: 260,
-    ratio: "1:16.25",
-    grindSize: "Medium-fine",
-    waterTemp: 94,
-    totalTime: 180,
+    author: "Gwilym Davies",
+    description: "Precise method emphasizing temperature and timing",
     method: "V60",
+    dose: 16,
+    water: 260,
+    temp: 94,
+    grindHint: "Medium-fine",
     steps: [
-      {
-        stepNumber: 1,
-        duration: 15,
-        waterAmount: 50,
-        instruction: "Bloom pour - 50g in center",
-        technique: "Gentle spiral motion"
-      },
-      {
-        stepNumber: 2,
-        duration: 30,
-        waterAmount: 0,
-        instruction: "Bloom wait",
-        technique: "Observe expansion"
-      },
-      {
-        stepNumber: 3,
-        duration: 45,
-        waterAmount: 100,
-        instruction: "Pour to 150g total, slow and steady",
-        technique: "Circular pour from center"
-      },
-      {
-        stepNumber: 4,
-        duration: 30,
-        waterAmount: 110,
-        instruction: "Pour to 260g total",
-        technique: "Finish with consistent rate"
-      },
-      {
-        stepNumber: 5,
-        duration: 60,
-        waterAmount: 0,
-        instruction: "Final draw down",
-        technique: "Target 3:00 finish"
-      }
-    ]
-  }
+      { duration: 15, water: 50, instruction: "Bloom with 50g in the center", technique: "Gentle spiral motion" },
+      { duration: 30, water: 0, instruction: "Bloom wait", technique: "Observe expansion" },
+      { duration: 45, water: 100, instruction: "Pour to 150g, slow and steady", technique: "Circular pour from center" },
+      { duration: 30, water: 110, instruction: "Pour to 260g", technique: "Finish with a consistent rate" },
+      { duration: 60, water: 0, instruction: "Final drawdown", technique: "Target 3:00 finish" },
+    ],
+  },
+  {
+    id: "chemex-classic",
+    kind: "pourover",
+    name: "Chemex Classic",
+    author: "Blue Bottle Coffee",
+    description: "Clean, bright method for the Chemex's thick filters",
+    method: "Chemex",
+    dose: 42,
+    water: 700,
+    temp: 93,
+    grindHint: "Medium-coarse",
+    steps: [
+      { duration: 15, water: 100, instruction: "Bloom with 100g", technique: "Saturate all grounds" },
+      { duration: 30, water: 0, instruction: "Wait for the bloom", technique: "Allow degassing" },
+      { duration: 45, water: 200, instruction: "Pour to 300g in slow circles", technique: "Steady, even pour" },
+      { duration: 45, water: 200, instruction: "Pour to 500g", technique: "Maintain pour rate" },
+      { duration: 45, water: 200, instruction: "Pour to 700g", technique: "Final pour, stay consistent" },
+      { duration: 90, water: 0, instruction: "Let it fully drain", technique: "Target 4:30 total" },
+    ],
+  },
+  {
+    id: "kalita-wave",
+    kind: "pourover",
+    name: "Kalita Wave Standard",
+    author: "George Howell Coffee",
+    description: "Forgiving flat-bottom method with excellent consistency",
+    method: "Kalita Wave",
+    dose: 20,
+    water: 320,
+    temp: 93,
+    grindHint: "Medium",
+    steps: [
+      { duration: 15, water: 60, instruction: "Bloom with 60g in the center", technique: "Gentle pour to wet grounds" },
+      { duration: 30, water: 0, instruction: "Bloom rest", technique: "Wait for degassing" },
+      { duration: 30, water: 100, instruction: "Pour to 160g in pulses", technique: "Small circles in center" },
+      { duration: 30, water: 80, instruction: "Pour to 240g", technique: "Keep water level consistent" },
+      { duration: 30, water: 80, instruction: "Pour to 320g", technique: "Final addition" },
+      { duration: 75, water: 0, instruction: "Draw down", technique: "Flat bed at finish" },
+    ],
+  },
 ];
 
+const espresso: EspressoRecipe[] = [
+  {
+    id: "espresso-classic",
+    kind: "espresso",
+    name: "Classic 1:2",
+    author: "Standard ratio",
+    description: "The usual starting point for medium and dark roasts",
+    method: "Espresso",
+    dose: 18,
+    yield: 36,
+    temp: 93,
+    grindHint: "Fine (around 30 clicks on a K6)",
+    targetTime: { min: 25, max: 30 },
+  },
+  {
+    id: "espresso-light",
+    kind: "espresso",
+    name: "Light Roast 1:2.5",
+    author: "Standard ratio",
+    description: "Longer ratio to pull sweetness out of light roasts without sourness",
+    method: "Espresso",
+    dose: 18,
+    yield: 45,
+    temp: 94,
+    grindHint: "Fine (a little finer than a 1:2)",
+    targetTime: { min: 25, max: 32 },
+  },
+  {
+    id: "espresso-ristretto",
+    kind: "espresso",
+    name: "Ristretto 1:1.5",
+    author: "Standard ratio",
+    description: "Short, syrupy shot for milk drinks or darker roasts",
+    method: "Espresso",
+    dose: 18,
+    yield: 27,
+    temp: 93,
+    grindHint: "Fine (a little finer than a 1:2)",
+    targetTime: { min: 20, max: 25 },
+  },
+];
+
+export const recipes: Recipe[] = [...pourOver, ...espresso];
+
 export function getRecipeById(id: string): Recipe | undefined {
-  return recipes.find(r => r.id === id);
+  return recipes.find((r) => r.id === id);
 }
 
-export function scaleRecipe(recipe: Recipe, multiplier: number): Recipe {
-  return {
-    ...recipe,
-    coffeeAmount: Math.round(recipe.coffeeAmount * multiplier),
-    waterAmount: Math.round(recipe.waterAmount * multiplier),
-    steps: recipe.steps.map(step => ({
-      ...step,
-      waterAmount: Math.round(step.waterAmount * multiplier)
-    }))
-  };
+/** Planned total for a pour-over schedule, in seconds. */
+export function plannedTime(recipe: PourOverRecipe): number {
+  return recipe.steps.reduce((total, step) => total + step.duration, 0);
+}
+
+/** The recipe's target window, or ±15s around the planned schedule. */
+export function targetWindow(recipe: Recipe) {
+  if (recipe.targetTime) return recipe.targetTime;
+  const planned = plannedTime(recipe as PourOverRecipe);
+  return { min: planned - 15, max: planned + 15 };
 }
