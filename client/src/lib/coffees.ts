@@ -26,7 +26,7 @@ export const builtInCoffees: Coffee[] = [
       ],
     },
     dialIn: {
-      pourover: { grinder: "Kingrinder K6", grind: 80, unit: "clicks", step: { min: 3, max: 4 }, temp: 91 },
+      pourover: { grinder: "Kingrinder K6", grinderId: "k6", grind: 80, unit: "clicks", step: { min: 3, max: 4 }, temp: 91 },
     },
   },
 ];

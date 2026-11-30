@@ -87,8 +87,8 @@ export default function BrewLogForm({ brew, time, onSave, onSkip }: BrewLogFormP
 
       <div className={`grid gap-3 ${espresso ? "grid-cols-3" : "grid-cols-2"}`}>
         <div className="space-y-1">
-          <Label htmlFor="log-grind">Grind{brew.dialIn ? ` (${brew.dialIn.unit})` : ""}</Label>
-          <Input id="log-grind" inputMode="decimal" className="h-11" value={grind} onChange={(e) => setGrind(e.target.value)} placeholder={espresso ? "e.g. 30" : "e.g. 80"} />
+          <Label htmlFor="log-grind">Grind ({brew.unit})</Label>
+          <Input id="log-grind" inputMode="decimal" className="h-11" value={grind} onChange={(e) => setGrind(e.target.value)} placeholder={brew.gear.grinder.name} />
         </div>
         <div className="space-y-1">
           <Label htmlFor="log-time">{espresso ? "Time (s)" : "Time"}</Label>

@@ -27,10 +27,10 @@ export default function BrewSummary({ brew, multiplier, onMultiplierChange, disa
         <Stat label="Coffee" value={`${brew.dose}g`} />
         <Stat label={espresso ? "Out" : "Water"} value={`${espresso ? brew.yield : brew.water}g`} />
         <Stat label="Ratio" value={brew.ratio} />
-        <Stat label="Temp" value={`${brew.temp}°`} />
+        <Stat label="Temp" value={brew.tempLabel} />
       </div>
 
-      <div className="pt-3 border-t flex items-end justify-between gap-3">
+      <div className="pt-3 border-t space-y-3">
         <div className="min-w-0 text-sm space-y-0.5">
           <p>
             <span className="text-muted-foreground">Grind </span>
@@ -43,8 +43,9 @@ export default function BrewSummary({ brew, multiplier, onMultiplierChange, disa
         </div>
 
         {!espresso && onMultiplierChange && (
-          <div className="flex gap-1.5 shrink-0" aria-label="Servings">
-            {[1, 2, 3].map((m) => (
+          <div className="flex items-center gap-1.5" aria-label="Batch size">
+            <span className="text-sm text-muted-foreground mr-auto">Batch</span>
+            {[0.5, 1, 2, 3].map((m) => (
               <Button
                 key={m}
                 variant={multiplier === m ? "default" : "outline"}
@@ -54,7 +55,7 @@ export default function BrewSummary({ brew, multiplier, onMultiplierChange, disa
                 aria-pressed={multiplier === m}
                 data-testid={`button-multiplier-${m}`}
               >
-                {m}x
+                {m === 0.5 ? "½" : m}x
               </Button>
             ))}
           </div>

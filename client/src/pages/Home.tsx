@@ -5,10 +5,11 @@ import RecipeCard from "@/components/RecipeCard";
 import CoffeePicker from "@/components/CoffeePicker";
 import CoffeeDetails from "@/components/CoffeeDetails";
 import CoffeeForm from "@/components/CoffeeForm";
+import GearPicker from "@/components/GearPicker";
 import { recipes } from "@/lib/recipes";
 import { resolveBrew } from "@/lib/brew";
 import type { BrewKind, Coffee } from "@/lib/types";
-import { useBrewLogs } from "@/lib/storage";
+import { useBrewLogs, useGear } from "@/lib/storage";
 
 interface HomeProps {
   coffees: Coffee[];
@@ -30,6 +31,7 @@ export default function Home({
   coffees, coffeeId, kind, onSelectCoffee, onSelectKind, onSaveCoffee, onDeleteCoffee, onBrew,
 }: HomeProps) {
   const { logs } = useBrewLogs();
+  const { gear, setGear } = useGear();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Coffee | undefined>();
 
@@ -73,6 +75,8 @@ export default function Home({
       </header>
 
       <main className="container mx-auto px-4 py-5 max-w-2xl space-y-6">
+        <GearPicker gear={gear} onChange={setGear} />
+
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-muted-foreground">Coffee</h2>
           <CoffeePicker coffees={coffees} selectedId={coffeeId} onSelect={onSelectCoffee} onAdd={openAdd} />
@@ -114,7 +118,7 @@ export default function Home({
             <div className="space-y-3">
               <h2 className="text-sm font-semibold text-muted-foreground">Dialed for {coffee?.name}</h2>
               {forCoffee.map((r) => (
-                <RecipeCard key={r.id} brew={resolveBrew(r, coffee, logs)} onClick={() => onBrew(r.id)} />
+                <RecipeCard key={r.id} brew={resolveBrew(r, coffee, logs, gear)} onClick={() => onBrew(r.id)} />
               ))}
             </div>
           )}
@@ -124,7 +128,7 @@ export default function Home({
               {forCoffee.length > 0 ? "Other recipes" : "Recipes"}
             </h2>
             {general.map((r) => (
-              <RecipeCard key={r.id} brew={resolveBrew(r, coffee, logs)} onClick={() => onBrew(r.id)} />
+              <RecipeCard key={r.id} brew={resolveBrew(r, coffee, logs, gear)} onClick={() => onBrew(r.id)} />
             ))}
           </div>
         </section>
@@ -134,6 +138,7 @@ export default function Home({
         open={formOpen}
         onOpenChange={setFormOpen}
         coffee={editing}
+        defaultGrinderId={gear.grinder.id}
         onSave={(c) => {
           onSaveCoffee(c);
           onSelectCoffee(c.id);

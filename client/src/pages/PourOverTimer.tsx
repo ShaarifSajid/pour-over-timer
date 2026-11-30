@@ -16,7 +16,7 @@ import { useStopwatch } from "@/hooks/use-stopwatch";
 import { useWakeLock } from "@/hooks/use-wake-lock";
 import { formatRange, formatTime, logsFor, resolveBrew, suggestNext } from "@/lib/brew";
 import { cue, unlockAudio } from "@/lib/sound";
-import { newId, useBrewLogs } from "@/lib/storage";
+import { newId, useBrewLogs, useGear } from "@/lib/storage";
 import type { Coffee, PourOverRecipe } from "@/lib/types";
 
 interface PourOverTimerProps {
@@ -30,7 +30,8 @@ type Phase = "brewing" | "logging" | "done";
 export default function PourOverTimer({ recipe, coffee, onBack }: PourOverTimerProps) {
   const { logs, addLog, deleteLog } = useBrewLogs();
   const [multiplier, setMultiplier] = useState(1);
-  const brew = useMemo(() => resolveBrew(recipe, coffee, logs, multiplier), [recipe, coffee, logs, multiplier]);
+  const { gear } = useGear();
+  const brew = useMemo(() => resolveBrew(recipe, coffee, logs, gear, multiplier), [recipe, coffee, logs, gear, multiplier]);
   const { running, elapsedMs, start, pause, reset } = useStopwatch(200);
   const [phase, setPhase] = useState<Phase>("brewing");
   const [finalTime, setFinalTime] = useState(0);
@@ -86,7 +87,7 @@ export default function PourOverTimer({ recipe, coffee, onBack }: PourOverTimerP
   };
 
   const saveLog = (entry: BrewLogInput) => {
-    addLog({ id: newId("log"), date: new Date().toISOString(), coffeeId: coffee?.id ?? null, recipeId: recipe.id, kind: "pourover", ...entry });
+    addLog({ id: newId("log"), date: new Date().toISOString(), coffeeId: coffee?.id ?? null, recipeId: recipe.id, kind: "pourover", grinderId: gear.grinder.id, ...entry });
     setFinalTime(entry.time);
     setSuggestion(suggestNext(brew, entry.time, entry.taste, entry.grind));
     setPhase("done");

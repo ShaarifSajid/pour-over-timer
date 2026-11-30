@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { BrewKind, BrewLog, Coffee } from "./types";
 import { builtInCoffees } from "./coffees";
+import { defaultGearIds, resolveGear, type GearIds } from "./equipment";
 
 const KEYS = {
   coffees: "brew.coffees.v1",
   logs: "brew.logs.v1",
   selection: "brew.selection.v1",
+  gear: "brew.gear.v1",
 } as const;
 
 const CHANGE_EVENT = "brew-storage-change";
@@ -102,4 +104,19 @@ export function saveSelection(selection: Selection) {
   } catch {
     // Not critical.
   }
+}
+
+// ---- Equipment -----------------------------------------------------------
+
+export function useGear() {
+  const version = useStorageVersion();
+  const [ids, setIds] = useState<GearIds>(() => ({ ...defaultGearIds, ...read<Partial<GearIds>>(KEYS.gear, {}) }));
+  useEffect(() => setIds({ ...defaultGearIds, ...read<Partial<GearIds>>(KEYS.gear, {}) }), [version]);
+
+  const setGear = useCallback((change: Partial<GearIds>) => {
+    write(KEYS.gear, { ...defaultGearIds, ...read<Partial<GearIds>>(KEYS.gear, {}), ...change });
+  }, []);
+
+  const gear = useMemo(() => resolveGear(ids), [ids.grinderId, ids.machineId]);
+  return { ids, gear, setGear };
 }

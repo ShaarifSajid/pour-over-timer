@@ -12,6 +12,10 @@ Coffees and recipes are separate. Pick a coffee (or none), then a recipe:
 - **Recipes** hold the method: pour schedules for pour over, dose/yield/time for espresso.
   A coffee can also ship its own recipe, like Golden Hour's V60 schedule.
 - Choosing a recipe with a coffee applies that coffee's grind and temperature.
+- **Your gear** (on the home screen) sets the grinder and espresso machine. Recipes show
+  a starting range in your grinder's own clicks, and a coffee dialed in on a different
+  grinder doesn't reuse those clicks. Machine tips (like the Bambino's fixed temperature)
+  show in the espresso Dial-in tab.
 
 ## Features
 
@@ -28,6 +32,12 @@ Coffees and recipes are separate. Pick a coffee (or none), then a recipe:
   when the phone throttles the page, and plays a sound (plus vibration on Android) at each step.
 - Built-in recipes from James Hoffmann, Tetsu Kasuya, Matt Winton, Scott Rao, Onyx,
   Prufrock, Blue Bottle, and George Howell, plus three espresso ratios.
+
+## Adding a grinder or machine
+
+Add it to `client/src/lib/equipment.ts`. A grinder lists its starting range for each
+grind size; leave `settings` out if you don't know them, and the app falls back to the
+recipe's text guidance.
 
 ## Adding a built-in coffee
 

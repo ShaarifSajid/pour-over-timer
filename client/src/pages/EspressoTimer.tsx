@@ -14,7 +14,7 @@ import { useStopwatch } from "@/hooks/use-stopwatch";
 import { useWakeLock } from "@/hooks/use-wake-lock";
 import { formatRange, logsFor, resolveBrew, suggestNext } from "@/lib/brew";
 import { cue, unlockAudio } from "@/lib/sound";
-import { newId, useBrewLogs } from "@/lib/storage";
+import { newId, useBrewLogs, useGear } from "@/lib/storage";
 import type { Coffee, EspressoRecipe } from "@/lib/types";
 
 interface EspressoTimerProps {
@@ -27,7 +27,8 @@ type Phase = "pulling" | "logging" | "done";
 
 export default function EspressoTimer({ recipe, coffee, onBack }: EspressoTimerProps) {
   const { logs, addLog, deleteLog } = useBrewLogs();
-  const brew = useMemo(() => resolveBrew(recipe, coffee, logs), [recipe, coffee, logs]);
+  const { gear } = useGear();
+  const brew = useMemo(() => resolveBrew(recipe, coffee, logs, gear), [recipe, coffee, logs, gear]);
   const { running, elapsedMs, start, pause, reset } = useStopwatch(100);
   const [phase, setPhase] = useState<Phase>("pulling");
   const [finalTime, setFinalTime] = useState(0);
@@ -72,14 +73,14 @@ export default function EspressoTimer({ recipe, coffee, onBack }: EspressoTimerP
   };
 
   const saveLog = (entry: BrewLogInput) => {
-    addLog({ id: newId("log"), date: new Date().toISOString(), coffeeId: coffee?.id ?? null, recipeId: recipe.id, kind: "espresso", ...entry });
+    addLog({ id: newId("log"), date: new Date().toISOString(), coffeeId: coffee?.id ?? null, recipeId: recipe.id, kind: "espresso", grinderId: gear.grinder.id, ...entry });
     setFinalTime(entry.time);
     setSuggestion(suggestNext(brew, entry.time, entry.taste, entry.grind));
     setPhase("done");
   };
 
   const status = !started
-    ? "Start when the pump starts"
+    ? "Start as you start the shot"
     : t < min
       ? `Window opens at ${min}s`
       : t <= max

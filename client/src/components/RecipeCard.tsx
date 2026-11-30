@@ -11,6 +11,7 @@ interface RecipeCardProps {
 const sourceLabel: Record<Brew["grindSource"], string> = {
   logged: "your dialed-in grind",
   coffee: "this coffee's starting grind",
+  grinder: "starting range for your grinder",
   recipe: "recipe guidance",
 };
 
@@ -24,7 +25,12 @@ export default function RecipeCard({ brew, onClick }: RecipeCardProps) {
       tabIndex={0}
       className="p-5 hover-elevate active-elevate-2 cursor-pointer transition-all"
       onClick={onClick}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClick()}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       data-testid={`card-recipe-${recipe.id}`}
     >
       <div className="space-y-3">
@@ -51,7 +57,7 @@ export default function RecipeCard({ brew, onClick }: RecipeCardProps) {
           </span>
           <span className="flex items-center gap-1.5">
             <Thermometer className="w-4 h-4" />
-            <span className="font-mono">{brew.temp}°C</span>
+            <span className="font-mono">{brew.tempLabel === "Fixed" ? "Machine temp" : `${brew.temp}°C`}</span>
           </span>
         </div>
 

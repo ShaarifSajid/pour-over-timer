@@ -6,32 +6,38 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Coffee, DialIn } from "@/lib/types";
 import { newId } from "@/lib/storage";
+import { grinderIdFor, grinders } from "@/lib/equipment";
 
 interface CoffeeFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Edit this coffee; omit to add a new one. */
   coffee?: Coffee;
+  /** Grinder preselected for a new coffee. */
+  defaultGrinderId: string;
   onSave: (coffee: Coffee) => void;
 }
 
 const empty = {
   name: "", roaster: "", origin: "", producer: "", variety: "", process: "", roast: "",
   tastingNotes: "", notes: "", pourAdjustments: "", espressoAdjustments: "",
-  grinder: "Kingrinder K6", pourGrind: "", pourTemp: "", espressoGrind: "",
+  grinderId: "k6", grinder: "", pourGrind: "", pourTemp: "", espressoGrind: "",
 };
 
 type Fields = typeof empty;
 
-function toFields(c?: Coffee): Fields {
-  if (!c) return empty;
+function toFields(c: Coffee | undefined, defaultGrinderId: string): Fields {
+  if (!c) return { ...empty, grinderId: defaultGrinderId };
+  const d = c.dialIn.pourover ?? c.dialIn.espresso;
+  const grinderId = d ? d.grinderId ?? grinderIdFor(d.grinder) ?? defaultGrinderId : defaultGrinderId;
   return {
     name: c.name, roaster: c.roaster, origin: c.origin ?? "", producer: c.producer ?? "",
     variety: c.variety ?? "", process: c.process ?? "", roast: c.roast ?? "",
     tastingNotes: c.tastingNotes.join(", "), notes: c.notes.join("\n"),
     pourAdjustments: (c.adjustments.pourover ?? []).join("\n"),
     espressoAdjustments: (c.adjustments.espresso ?? []).join("\n"),
-    grinder: c.dialIn.pourover?.grinder ?? c.dialIn.espresso?.grinder ?? "Kingrinder K6",
+    grinderId,
+    grinder: grinderId === "other" ? d?.grinder ?? "" : "",
     pourGrind: c.dialIn.pourover ? String(c.dialIn.pourover.grind) : "",
     pourTemp: c.dialIn.pourover?.temp ? String(c.dialIn.pourover.temp) : "",
     espressoGrind: c.dialIn.espresso ? String(c.dialIn.espresso.grind) : "",
@@ -41,13 +47,13 @@ function toFields(c?: Coffee): Fields {
 const lines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean);
 const num = (s: string) => (s.trim() === "" || !Number.isFinite(Number(s)) ? undefined : Number(s));
 
-export default function CoffeeForm({ open, onOpenChange, coffee, onSave }: CoffeeFormProps) {
-  const [f, setF] = useState<Fields>(toFields(coffee));
+export default function CoffeeForm({ open, onOpenChange, coffee, defaultGrinderId, onSave }: CoffeeFormProps) {
+  const [f, setF] = useState<Fields>(toFields(coffee, defaultGrinderId));
   useEffect(() => {
-    if (open) setF(toFields(coffee));
-  }, [open, coffee]);
+    if (open) setF(toFields(coffee, defaultGrinderId));
+  }, [open, coffee, defaultGrinderId]);
 
-  const set = (key: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const set = (key: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setF((prev) => ({ ...prev, [key]: e.target.value }));
 
   const canSave = f.name.trim() !== "" && f.roaster.trim() !== "";
@@ -55,15 +61,17 @@ export default function CoffeeForm({ open, onOpenChange, coffee, onSave }: Coffe
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSave) return;
-    const grinder = f.grinder.trim() || "Grinder";
+    const known = grinders.find((g) => g.id === f.grinderId) ?? grinders[grinders.length - 1];
+    const grinderId = known.id;
+    const grinder = grinderId === "other" ? f.grinder.trim() || known.name : known.name;
     const pourGrind = num(f.pourGrind);
     const espressoGrind = num(f.espressoGrind);
     const dialIn: Coffee["dialIn"] = {};
     if (pourGrind != null) {
-      dialIn.pourover = { grinder, grind: pourGrind, unit: "clicks", step: { min: 3, max: 4 }, temp: num(f.pourTemp) } satisfies DialIn;
+      dialIn.pourover = { grinder, grinderId, grind: pourGrind, unit: known.unit, step: known.step.pourover, temp: num(f.pourTemp) } satisfies DialIn;
     }
     if (espressoGrind != null) {
-      dialIn.espresso = { grinder, grind: espressoGrind, unit: "clicks", step: { min: 1, max: 2 } } satisfies DialIn;
+      dialIn.espresso = { grinder, grinderId, grind: espressoGrind, unit: known.unit, step: known.step.espresso } satisfies DialIn;
     }
     onSave({
       id: coffee?.id ?? newId("coffee"),
@@ -111,7 +119,20 @@ export default function CoffeeForm({ open, onOpenChange, coffee, onSave }: Coffe
 
           <fieldset className="space-y-3 rounded-lg border p-3">
             <legend className="px-1 text-sm font-medium">Starting dial-in</legend>
-            {field("grinder", "Grinder")}
+            <div className="space-y-1">
+              <Label htmlFor="coffee-grinderId">Grinder</Label>
+              <select
+                id="coffee-grinderId"
+                className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+                value={f.grinderId}
+                onChange={set("grinderId")}
+              >
+                {grinders.map((g) => (
+                  <option key={g.id} value={g.id}>{g.name}</option>
+                ))}
+              </select>
+            </div>
+            {f.grinderId === "other" && field("grinder", "Grinder name", { placeholder: "e.g. Comandante C40" })}
             <div className="grid grid-cols-3 gap-3">
               {field("pourGrind", "Pour over", { inputMode: "decimal", placeholder: "clicks" })}
               {field("pourTemp", "Temp °C", { inputMode: "decimal", placeholder: "93" })}

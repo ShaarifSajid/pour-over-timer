@@ -1,5 +1,8 @@
 export type BrewKind = "pourover" | "espresso";
 
+/** Generic grind size; a grinder maps it to its own settings. */
+export type GrindSize = "fine" | "medium-fine" | "medium" | "medium-coarse";
+
 /** Inclusive time window in seconds. */
 export interface TimeRange {
   min: number;
@@ -26,8 +29,10 @@ interface RecipeBase {
   dose: number;
   /** Celsius. */
   temp: number;
-  /** Generic grind guidance, used when no coffee dial-in applies. */
+  /** Generic grind guidance, used when no grinder setting applies. */
   grindHint: string;
+  /** Mapped to a setting on the selected grinder. */
+  grindSize: GrindSize;
   targetTime?: TimeRange;
   notes?: string[];
   /** Set when the recipe was written for one specific coffee. */
@@ -52,7 +57,10 @@ export type Recipe = PourOverRecipe | EspressoRecipe;
 
 /** How a coffee is dialed in for one kind of brew. */
 export interface DialIn {
+  /** Grinder name as shown. */
   grinder: string;
+  /** Id from the equipment list; older saved coffees only have the name. */
+  grinderId?: string;
   grind: number;
   unit: string;
   /** How far to move the grinder per adjustment. */
@@ -88,6 +96,8 @@ export interface BrewLog {
   coffeeId: string | null;
   recipeId: string;
   kind: BrewKind;
+  /** Grinder used, so settings from another grinder aren't reused. */
+  grinderId?: string;
   grind?: number;
   /** Seconds. */
   time: number;
