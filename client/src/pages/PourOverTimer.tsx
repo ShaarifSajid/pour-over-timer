@@ -51,21 +51,27 @@ export default function PourOverTimer({ recipe, coffee, onBack }: PourOverTimerP
   const scaleTarget = steps.slice(0, stepIndex + 1).reduce((t, s) => t + s.water, 0);
   const next = steps[stepIndex + 1];
   const nextTarget = scaleTarget + (next?.water ?? 0);
+  // Each step is a pour (its first `pour` seconds) and then a wait.
+  const pourEnd = starts[stepIndex] + (step.pour ?? 0);
+  const pouring = step.water > 0 && elapsed < pourEnd;
+  const waitAfterPour = step.water > 0 && !pouring;
 
-  // Sound and vibration on each new step, and once when the planned schedule ends.
+  // Sound and vibration when a pour starts and when it's time to stop pouring,
+  // and once when the planned schedule ends.
+  const segment = stepIndex * 2 + (pouring ? 0 : 1);
   const lastCued = useRef(0);
   const endCued = useRef(false);
   useEffect(() => {
     if (!running) return;
-    if (stepIndex !== lastCued.current) {
-      lastCued.current = stepIndex;
-      cue(steps[stepIndex].water > 0 ? "pour" : "rest");
+    if (segment !== lastCued.current) {
+      lastCued.current = segment;
+      cue(pouring ? "pour" : "rest");
     }
     if (!endCued.current && elapsed >= planned) {
       endCued.current = true;
       cue("done");
     }
-  }, [running, stepIndex, elapsed, planned, steps]);
+  }, [running, segment, pouring, elapsed, planned]);
 
   const handleStart = () => {
     unlockAudio();
@@ -80,7 +86,7 @@ export default function PourOverTimer({ recipe, coffee, onBack }: PourOverTimerP
 
   const handleReset = () => {
     reset();
-    lastCued.current = 0;
+    lastCued.current = steps[0].water > 0 ? 0 : 1;
     endCued.current = false;
     setPhase("brewing");
     setSuggestion(null);
@@ -94,7 +100,15 @@ export default function PourOverTimer({ recipe, coffee, onBack }: PourOverTimerP
   };
 
   const overtime = isLast && elapsed > stepEnd;
-  const ringProgress = phase !== "brewing" ? 1 : step.duration ? (elapsed - starts[stepIndex]) / step.duration : 0;
+  const ringProgress =
+    phase !== "brewing"
+      ? 1
+      : pouring
+        ? (elapsed - starts[stepIndex]) / (step.pour || 1)
+        : waitAfterPour
+          ? (elapsed - pourEnd) / Math.max(1, stepEnd - pourEnd)
+          : step.duration ? (elapsed - starts[stepIndex]) / step.duration : 0;
+  const nextLabel = next ? (next.water > 0 ? `pour to ${nextTarget}g` : next.instruction.toLowerCase()) : null;
   const inWindow = elapsed >= brew.target.min && elapsed <= brew.target.max;
 
   return (
@@ -117,20 +131,42 @@ export default function PourOverTimer({ recipe, coffee, onBack }: PourOverTimerP
 
         {phase === "brewing" ? (
           <>
-            <Card className={`p-4 flex items-start gap-3 ${step.water > 0 && started ? "border-primary bg-primary/5" : ""}`} data-testid="call-to-action">
-              <div className="rounded-full bg-primary/10 p-2 text-primary shrink-0">
-                {step.water > 0 ? <Droplet className="h-5 w-5" /> : <Hourglass className="h-5 w-5" />}
+            <Card className={`p-4 flex items-start gap-3 ${pouring && started ? "border-primary bg-primary/5" : ""}`} data-testid="call-to-action">
+              <div className={`rounded-full p-2 shrink-0 ${pouring ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                {pouring ? <Droplet className="h-5 w-5" /> : <Hourglass className="h-5 w-5" />}
               </div>
               <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">Step {stepIndex + 1} of {steps.length}</p>
-                <p className="font-semibold leading-snug" data-testid="text-current-step">{step.instruction}</p>
-                <p className="text-sm text-muted-foreground">
-                  {step.water > 0 ? `Scale should read ${scaleTarget}g` : step.technique}
+                <p className="text-xs text-muted-foreground">
+                  Step {stepIndex + 1} of {steps.length} · {pouring ? "Pour" : "Wait"}
                 </p>
+                {pouring ? (
+                  <>
+                    <p className="font-semibold leading-snug" data-testid="text-current-step">{step.instruction}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {step.pour === step.duration
+                        ? `Pour steadily so the scale reads ${scaleTarget}g at ${formatTime(pourEnd)}`
+                        : `Reach ${scaleTarget}g by ${formatTime(pourEnd)}, then stop and wait`}
+                    </p>
+                  </>
+                ) : waitAfterPour ? (
+                  <>
+                    <p className="font-semibold leading-snug" data-testid="text-current-step">
+                      Stop at {scaleTarget}g{step.after ? "" : " and wait"}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {step.after ?? (nextLabel ? `Next: ${nextLabel} at ${formatTime(stepEnd)}` : "Let it draw down")}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-semibold leading-snug" data-testid="text-current-step">{step.instruction}</p>
+                    <p className="text-sm text-muted-foreground">{step.technique}</p>
+                  </>
+                )}
               </div>
             </Card>
 
-            <TimerRing progress={overtime ? 1 : ringProgress} tone={overtime ? (inWindow ? "good" : "warn") : "default"}>
+            <TimerRing progress={overtime ? 1 : ringProgress} tone={overtime ? (inWindow ? "good" : "warn") : pouring || !started ? "default" : "wait"}>
               <span className="text-xs uppercase tracking-wide text-muted-foreground">Elapsed</span>
               <span className="font-mono text-6xl font-bold tabular-nums leading-none my-1" data-testid="text-elapsed">
                 {formatTime(elapsed)}
@@ -140,13 +176,15 @@ export default function PourOverTimer({ recipe, coffee, onBack }: PourOverTimerP
                   ? "Ready"
                   : overtime
                     ? inWindow ? "In the window. Tap Done" : `Target ${formatRange(brew.target)}`
-                    : `${formatTime(stepEnd - elapsed)} left in step`}
+                    : pouring
+                      ? `Pour: ${Math.ceil(pourEnd - elapsed)}s left`
+                      : `Wait: ${formatTime(stepEnd - elapsed)}`}
               </span>
             </TimerRing>
 
             {next && (
               <p className="text-center text-sm text-muted-foreground" data-testid="text-next-step">
-                Next at {formatTime(starts[stepIndex + 1])}: {next.water > 0 ? `pour to ${nextTarget}g` : next.instruction.toLowerCase()}
+                Next at {formatTime(starts[stepIndex + 1])}: {nextLabel}
               </p>
             )}
             {!next && started && (

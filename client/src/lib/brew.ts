@@ -64,6 +64,18 @@ function scaleGrams(text: string | undefined, multiplier: number) {
   return text.replace(/(\d+)g\b/g, (_, n: string) => `${Math.round(Number(n) * multiplier)}g`);
 }
 
+/** About how fast a gooseneck kettle pours, for steps that don't say. */
+const POUR_RATE = 5;
+
+/** Seconds of pouring in a step, scaled with the batch. 0 for a wait step. */
+function pourSeconds(step: PourStep, multiplier: number) {
+  if (step.water <= 0) return 0;
+  const base = step.pour ?? Math.ceil(step.water / POUR_RATE);
+  // A pour that fills its step (e.g. "pour to 300g by 1:15") stays that way.
+  if (base >= step.duration) return step.duration;
+  return Math.min(step.duration, Math.max(5, Math.round(base * multiplier)));
+}
+
 /** A log or dial-in without a grinder id predates gear selection and counts as a match. */
 function sameGrinder(grinderId: string | undefined, gear: Gear) {
   return grinderId == null || grinderId === gear.grinder.id;
@@ -123,6 +135,7 @@ export function resolveBrew(recipe: Recipe, coffee: Coffee | null, logs: BrewLog
     steps: recipe.steps.map((s) => ({
       ...s,
       water: Math.round(s.water * multiplier),
+      pour: pourSeconds(s, multiplier),
       instruction: scaleGrams(s.instruction, multiplier)!,
       technique: scaleGrams(s.technique, multiplier),
     })),

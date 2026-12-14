@@ -14,8 +14,15 @@ export interface PourStep {
   duration: number;
   /** Grams of water added during this step; 0 for a wait or drawdown. */
   water: number;
+  /**
+   * Seconds spent pouring at the start of the step; the rest is waiting.
+   * Defaults to about 5g per second. Equal to duration for a pour that fills the step.
+   */
+  pour?: number;
   instruction: string;
   technique?: string;
+  /** What to do once the pour is done, e.g. "Swirl to flatten the bed". */
+  after?: string;
 }
 
 interface RecipeBase {

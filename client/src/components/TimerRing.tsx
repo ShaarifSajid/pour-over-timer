@@ -1,12 +1,13 @@
 interface TimerRingProps {
   /** 0 to 1. */
   progress: number;
-  tone?: "default" | "good" | "warn";
+  tone?: "default" | "wait" | "good" | "warn";
   children: React.ReactNode;
 }
 
 const stroke: Record<NonNullable<TimerRingProps["tone"]>, string> = {
   default: "hsl(var(--primary))",
+  wait: "hsl(var(--muted-foreground))",
   good: "rgb(16 185 129)",
   warn: "rgb(245 158 11)",
 };

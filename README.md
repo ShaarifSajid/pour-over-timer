@@ -19,8 +19,10 @@ Coffees and recipes are separate. Pick a coffee (or none), then a recipe:
 
 ## Features
 
-- **Pour over timer** that counts up, tells you what the scale should read at each pour,
-  shows when the next pour starts, and keeps running through drawdown until you tap Done.
+- **Pour over timer** that counts up and splits every step into a pour and a wait: it
+  tells you what the scale should read and by when, cues you to stop pouring, counts down
+  the wait to the next pour, and keeps running through drawdown until you tap Done.
+  Steps set their own pour time (`pour`, in seconds); otherwise it assumes about 5g a second.
 - **Espresso shot timer** to a tenth of a second, with a ring that turns green inside the
   target window and amber past it.
 - **Brew log and dial-in help.** After each brew, log the grind, time, and taste. The app

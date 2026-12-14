@@ -41,16 +41,23 @@ export default function StepList({ steps, starts, currentIndex, started }: StepL
                 <span className="shrink-0 font-mono text-xs text-muted-foreground">{formatTime(starts[i])}</span>
               </div>
               {step.technique && <p className="text-xs text-muted-foreground mt-0.5">{step.technique}</p>}
+              {step.after && <p className="text-xs text-muted-foreground mt-0.5">After the pour: {step.after.charAt(0).toLowerCase() + step.after.slice(1)}</p>}
               <p className="text-xs mt-1 flex items-center gap-1.5 text-muted-foreground">
                 {pour ? (
                   <>
                     <Droplet className="w-3.5 h-3.5 text-primary" />
-                    <span className="font-mono">+{step.water}g, scale at {total}g</span>
+                    <span>
+                      <span className="font-mono">+{step.water}g to {total}g</span>
+                      {" · "}
+                      {step.pour != null && step.pour < step.duration
+                        ? `pour ${step.pour}s, wait ${step.duration - step.pour}s`
+                        : `pour over ${step.duration}s`}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Hourglass className="w-3.5 h-3.5" />
-                    <span>Wait</span>
+                    <span>Wait {step.duration}s</span>
                   </>
                 )}
               </p>
